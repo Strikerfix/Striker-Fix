@@ -1,37 +1,53 @@
 name: Publicar jogo (atualização automática)
+
 on:
   workflow_dispatch:
   push:
     branches: [ main, master ]
-    paths: [ 'www/game.html', 'game.html' ]
+    paths: [ 'www/game.html', 'game.html', 'index.html', 'version.json' ]
+
 permissions:
   contents: read
   pages: write
   id-token: write
+
 concurrency:
   group: pages
   cancel-in-progress: true
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.dep.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - name: Organizar arquivos (aceita tudo na raiz do repositório)
+      - name: Baixar código do repositório
+        uses: actions/checkout@v4
+
+      - name: Organizar arquivos (aceita tudo na raiz do repo)
         run: |
           mkdir -p www
-          for f in game.html index.html version.json; do [ -f "$f" ] && mv -f "$f" www/ || true; done
+          for f in game.html index.html version.json; do
+            [ -f "$f" ] && cp "$f" www/
+          done
+
       - name: Montar site
         run: |
-          mkdir site
-          cp www/game.html site/game.html
+          mkdir -p site
+          cp www/game.html site/
           cp www/game.html site/index.html
-          echo "{\"v\":$(date +%s)}" > site/version.json
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with: { path: site }
-      - id: dep
+          echo "{\"v\":\"$(date +%s)\"}" > site/version.json
+
+      - name: Configurar Pages
+        uses: actions/configure-pages@v5
+
+      - name: Enviar artefato do site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Publicar no GitHub Pages
+        id: deployment
         uses: actions/deploy-pages@v4
         
