@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Striker Fix</title>
+<style>html,body{margin:0;height:100%;background:#000}</style></head>
+<body>
+<script>
+/* Carregador do Striker Fix
+   - abre sempre a cópia que está dentro do APK (funciona offline)
+   - se houver internet e uma versão MAIS NOVA publicada no GitHub Pages, baixa, guarda e usa ela
+   - __REMOTE__ e __BUNDLED__ são preenchidos automaticamente pelo workflow do APK */
+(function(){
+var REMOTE='__REMOTE__', BUNDLED=Number('__BUNDLED__')||0;
+function get(url,ms,json){
+  return new Promise(function(ok,no){
+    var c=new AbortController(),t=setTimeout(function(){c.abort();no(new Error('timeout'))},ms);
+    fetch(url,{cache:'no-store',signal:c.signal}).then(function(r){
+      if(!r.ok)throw new Error('http '+r.status);
+      return json?r.json():r.text();
+    }).then(function(v){clearTimeout(t);ok(v)},function(e){clearTimeout(t);no(e)});
+  });
+}
+async function pick(){
+  var html=null,cache=null,cached=null,cv=0;
+  try{cache=await caches.open('striker-fix');cached=await cache.match('game');if(cached)cv=Number(cached.headers.get('x-v'))||0}catch(e){}
+  var rv=0;
+  if(REMOTE.indexOf('http')===0){
+    try{var j=await get(REMOTE+'version.json?t='+Date.now(),2500,true);rv=Number(j.v)||0}catch(e){}
+  }
+  if(rv>Math.max(BUNDLED,cv)){
+    try{
+      html=await get(REMOTE+'game.html?v='+rv,25000,false);
+      if(!html||html.length<100000)html=null;   /* resposta estranha: ignora */
+      else if(cache){try{await cache.put('game',new Response(html,{headers:{'x-v':String(rv)}}))}catch(e){}}
+    }catch(e){html=null}
+  }
+  if(!html&&cached&&cv>BUNDLED){try{html=await cached.text()}catch(e){html=null}}
+  if(!html)html=await get('game.html',20000,false);
+  return html;
+}
+pick().then(function(h){document.open();document.write(h);document.close()})
+.catch(function(e){document.body.style.cssText='color:#fff;font:16px system-ui;padding:20px';document.body.textContent='Erro ao carregar o jogo: '+e.message});
+})();
+</script>
+</body></html>

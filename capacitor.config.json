@@ -1,0 +1,7 @@
+{
+  "appId": "com.strikerfix.game",
+  "appName": "Striker Fix",
+  "webDir": "www",
+  "backgroundColor": "#000000",
+  "android": { "allowMixedContent": false, "webContentsDebuggingEnabled": false }
+}
