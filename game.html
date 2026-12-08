@@ -1,29 +1,10 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><title>Striker Fix</title><meta name="theme-color" content="#000000"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<script>
-/* Mantém a orientação horizontal em navegadores que oferecem a API.
-   No APK Android, o AndroidManifest também força landscape. */
-(function(){
-  function sfLockLandscape(){
-    try{
-      var so=window.screen&&window.screen.orientation;
-      if(so&&typeof so.lock==='function'){
-        var result=so.lock('landscape');
-        if(result&&typeof result.catch==='function')result.catch(function(){});
-      }
-    }catch(e){}
-  }
-  sfLockLandscape();
-  window.addEventListener('pointerdown',sfLockLandscape,{once:true,passive:true});
-  window.addEventListener('touchstart',sfLockLandscape,{once:true,passive:true});
-})();
-</script>
 <style>
 :root{color-scheme:dark}
 html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:system-ui,sans-serif;color:#fff}
 #g{position:fixed;left:0;top:0;width:100vw;height:100vh;overflow:hidden}
-#sf-rotate{display:none;position:fixed;inset:0;z-index:100000;background:linear-gradient(145deg,#07151d,#102d36);color:#fff;align-items:center;justify-content:center;text-align:center;padding:28px;font:800 22px system-ui;letter-spacing:.3px}#sf-rotate .sf-rotate-inner{max-width:320px}#sf-rotate small{display:block;margin-top:12px;font:500 14px system-ui;color:#b8cbd0}@media(orientation:portrait){#sf-rotate{display:flex}}
 #g>*{position:absolute}canvas{left:0;top:0}
 .z{top:0;bottom:0}#lk{left:50%;right:0}#jz{left:0;width:50%}
 #cr{left:50%;top:50%;width:20px;height:20px;margin:-10px;border:2px solid #fffc;border-radius:50%;pointer-events:none;box-shadow:0 0 4px #000}
@@ -366,7 +347,6 @@ window.addEventListener('resize',function(){if(W)size();});
 }catch(e){}
 })();
 </script>
-<div id="sf-rotate"><div class="sf-rotate-inner">VIRE O CELULAR NA HORIZONTAL<small>O STRIKER FIX só pode ser jogado com o celular deitado.</small></div></div>
 <div id="g"><div id="lk" class="z"></div><div id="jz" class="z"></div><div id="cr"></div><div id="dm"></div>
 <div id="hp"><div id="hb"></div></div><div id="ap"><i id="av1"></i><i id="ah1"></i></div><canvas id="mm" width="100" height="100"></canvas><div id="kl"></div><div id="wi"></div><div id="js"><i id="kn"></i></div><button id="pk"></button><button id="bagb">🎒</button><div id="ab">PULAR</div><div id="kf"></div><div id="di"></div><div id="rl">RECARREGANDO...</div><div id="it"></div><div id="cdn"></div><div id="vh"></div><button class="vb" id="vx">SAIR</button><button class="vb" id="vb2">BUZINAR</button><button class="vb" id="vs">ASSENTO</button><div id="al"></div><div id="kc"></div>
 <div id="ov" style="display:none"><h1></h1><p></p><button id="go">VOLTAR AO LOBBY</button></div></div>
