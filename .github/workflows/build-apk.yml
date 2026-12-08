@@ -37,6 +37,23 @@ jobs:
           npx cap add android || true
           npx cap sync android
 
+      - name: Force landscape orientation
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          m = re.search(r'<activity\\b[^>]*>', s)
+          if not m:
+              raise SystemExit("Nenhuma activity encontrada no AndroidManifest.xml")
+          tag = m.group(0)
+          if "android:screenOrientation=" not in tag:
+              tag = tag[:-1] + ' android:screenOrientation="landscape">'
+              s = s[:m.start()] + tag + s[m.end():]
+          p.write_text(s)
+          PY
+
       - name: Build debug APK
         run: |
           cd android
