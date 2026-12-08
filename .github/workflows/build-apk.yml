@@ -44,16 +44,16 @@ jobs:
           import re
           p = Path("android/app/src/main/AndroidManifest.xml")
           s = p.read_text()
-          m = re.search(r'<activity\b[^>]*>', s)
-          if not m:
+          def force_landscape(match):
+              tag = match.group(0)
+              if re.search(r'android:screenOrientation="[^"]*"', tag):
+                  return re.sub(r'android:screenOrientation="[^"]*"', 'android:screenOrientation="landscape"', tag)
+              return tag[:-1] + ' android:screenOrientation="landscape">'
+          s, count = re.subn(r'<activity\\b[^>]*>', force_landscape, s)
+          if count == 0:
               raise SystemExit("Nenhuma activity encontrada no AndroidManifest.xml")
-          tag = m.group(0)
-          if re.search(r'android:screenOrientation="[^"]*"', tag):
-              tag = re.sub(r'android:screenOrientation="[^"]*"', 'android:screenOrientation="landscape"', tag)
-          else:
-              tag = tag[:-1] + ' android:screenOrientation="landscape">'
-          s = s[:m.start()] + tag + s[m.end():]
           p.write_text(s)
+          print(f"Orientação horizontal aplicada em {count} activity(s).")
           PY
 
       - name: Build debug APK
