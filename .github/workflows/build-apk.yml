@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [ main, master ]
-    paths: [ 'www/game.html', 'game.html', 'package.json', 'capacitor.config.json' ]
+    paths: [ 'www/game.html', 'game.html', 'package.json', 'capacitor.config.json', '.github/workflows/build-apk.yml' ]
 
 jobs:
   build-android:
