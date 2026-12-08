@@ -3414,33 +3414,8 @@ window.MM2={open:()=>{sel=SV.tm==2?'sal':SV.tm==3?'gl':SV.tm==1?'tr':'br';g2=SV.
 
 document.head.insertAdjacentHTML('beforeend','<style>.b{background:radial-gradient(circle at 35% 28%,#3a1a1ecc,#0a0a0dd9 70%)!important;border:2px solid #d9a93aaa!important;box-shadow:0 0 12px #e0212b44,inset 0 0 12px #000b!important}.b:active{transform:scale(.92);box-shadow:0 0 18px #e0212b,inset 0 0 10px #000!important}.b[data-k=fire]{background:radial-gradient(circle at 35% 28%,#ff4d4d,#a3121a 75%)!important;border-color:#ffd978!important;box-shadow:0 0 18px #e0212b99,inset 0 -6px 12px #0006!important}.b.on{border-color:#6fdcff!important;box-shadow:0 0 16px #6fdcffaa!important}#al{background:linear-gradient(90deg,#d9a93a,#a8791a)!important;color:#1a0f00!important;font-weight:900!important;border-radius:8px!important}#kc{background:linear-gradient(90deg,#e0212b,#8c1219)!important;color:#fff!important;font-weight:900!important;border-radius:8px!important}#bgp{background:#0a0a0dcc!important;border:1px solid #d9a93a66!important}</style>');
 camU();hud();requestAnimationFrame(loop);
-
-/* STRIKER FIX: confirmação de saída pelo gesto/botão Voltar do Android */
-(function(){
-  let asking=false;
-  function askExit(){
-    if(asking) return;
-    asking=true;
-    const wrap=document.createElement('div');
-    wrap.id='sf-exit-confirm';
-    wrap.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#000b;display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui';
-    wrap.innerHTML='<div style="width:min(360px,94vw);background:linear-gradient(145deg,#20252c,#090b0e);border:1px solid #d9a93a;border-radius:16px;padding:22px;color:#fff;text-align:center;box-shadow:0 12px 45px #000b"><h2 style="margin:0 0 8px">Sair do STRIKER FIX?</h2><p style="margin:0 0 18px;color:#ddd">Deseja realmente sair do jogo?</p><div style="display:flex;gap:10px"><button id="sf-stay" style="flex:1;padding:13px;border:0;border-radius:9px;background:#287a4a;color:white;font-weight:900">CONTINUAR</button><button id="sf-leave" style="flex:1;padding:13px;border:0;border-radius:9px;background:#bd2630;color:white;font-weight:900">SAIR</button></div></div>';
-    document.body.appendChild(wrap);
-    wrap.querySelector('#sf-stay').onclick=()=>{wrap.remove();asking=false;};
-    wrap.querySelector('#sf-leave').onclick=async()=>{
-      const app=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
-      if(app&&app.exitApp){try{await app.exitApp();return;}catch(e){}}
-      wrap.remove();asking=false;
-      try{history.back();}catch(e){}
-    };
-  }
-  try{
-    const app=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
-    if(app&&app.addListener) app.addListener('backButton',askExit);
-  }catch(e){}
-  try{
-    history.pushState({strikerFix:true},'',location.href);
-    window.addEventListener('popstate',()=>{askExit();history.pushState({strikerFix:true},'',location.href);});
-  }catch(e){}
-})();
-</script></body></html>
+</script><style id="sf-fullscreen-layout">
+html,body{width:100%;height:100%;margin:0;padding:0;overflow:hidden;background:#000}
+#g{position:fixed!important;left:0!important;top:0!important;right:0!important;bottom:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;margin:0!important;overflow:hidden!important}
+#g>canvas{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;display:block!important}
+</style></body></html>
