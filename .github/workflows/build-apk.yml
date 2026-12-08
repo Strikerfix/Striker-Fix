@@ -44,7 +44,7 @@ jobs:
           import re
           p = Path("android/app/src/main/AndroidManifest.xml")
           s = p.read_text()
-          m = re.search(r'<activity\\b[^>]*>', s)
+          m = re.search(r'<activity\b[^>]*>', s)
           if not m:
               raise SystemExit("Nenhuma activity encontrada no AndroidManifest.xml")
           tag = m.group(0)
