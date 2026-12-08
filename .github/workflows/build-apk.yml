@@ -47,7 +47,7 @@ jobs:
           def force_landscape(match):
               tag = match.group(0)
               if re.search(r'android:screenOrientation="[^"]*"', tag):
-                  return re.sub(r'android:screenOrientation="[^"]*"', 'android:screenOrientation="landscape"', tag)
+                  return re.sub(r'android:screenOrientation="[^"]*"', 'android:screenOrientation="sensorLandscape"', tag)
               return tag[:-1] + ' android:screenOrientation="landscape">'
           s, count = re.subn(r'<activity\b[^>]*>', force_landscape, s)
           if count == 0:
