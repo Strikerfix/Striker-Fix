@@ -640,7 +640,7 @@
 :root{color-scheme:dark}
 html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:system-ui,sans-serif;color:#fff}
 #g{position:fixed;left:0;top:0;width:100vw;height:100vh;overflow:hidden}
-@media(orientation:portrait){#g{width:100vh;height:100vw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg)}}
+/* Android sensorLandscape controla a orientação; não rotacionar o jogo por CSS. */
 #g>*{position:absolute}canvas{left:0;top:0}
 .z{top:0;bottom:0}#lk{left:50%;right:0}#jz{left:0;width:50%}
 #cr{left:50%;top:50%;width:20px;height:20px;margin:-10px;border:2px solid #fffc;border-radius:50%;pointer-events:none;box-shadow:0 0 4px #000}
@@ -992,7 +992,7 @@ let sd=3;const rn=()=>(sd=sd*16807%2147483647)/2147483647,pick=a=>a[rnd()*a.leng
 const R=new THREE.WebGLRenderer({antialias:false,alpha:true,stencil:false,powerPreference:'high-performance'});R.shadowMap.enabled=true;R.setPixelRatio(Math.min(devicePixelRatio,1));Gd.prepend(R.domElement);
 const sc=new THREE.Scene();sc.background=new THREE.Color('#b7cde6');sc.fog=new THREE.Fog('#b7cde6',40,150);
 const cam=new THREE.PerspectiveCamera(65,1,.1,200);let PT=0;
-function fit(){PT=innerHeight>innerWidth;const w=PT?innerHeight:innerWidth,h=PT?innerWidth:innerHeight;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}
+function fit(){PT=false;const w=innerWidth,h=innerHeight;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}
 addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,250));window.visualViewport&&visualViewport.addEventListener('resize',fit);fit();
 sc.add(new THREE.HemisphereLight('#e3eeff','#b4c2da',.95));
 const sun=new THREE.DirectionalLight('#f2f6ff',.85);sun.castShadow=true;sun.shadow.mapSize.set(512,512);sun.shadow.bias=-.0005;sun.shadow.normalBias=.06;const sh=sun.shadow.camera;sh.left=sh.bottom=-26;sh.right=sh.top=26;sh.far=140;sc.add(sun,sun.target);
@@ -2911,7 +2911,8 @@ const TN=(x,z0,z1)=>{const L=z1-z0,zc=(z0+z1)/2;CV(x-2.2,zc,.8,L,3.4,'#2f7d3a');
 /* blocos na frente das saidas: ninguem ve o outro lado */
 }
 [[-4,0],[4,1]].forEach(([x,fall])=>{const op=criarPersonagem(),g=new THREE.Group();try{ARM.trim(op.grupo)}catch(_){}g.add(op.grupo);g.position.set(RX+x,0,RZ-9);sc.add(g);TD.push({dm:1,g,op,hp:200,fall,dead:0,t:0})})}
-function trStart(){G.tr=1;SV.mode=0;$('#ld p').textContent='Carregando Treinamento...';setPh('load');setTimeout(buildTr,120);setTimeout(()=>{['ak','ump'].forEach(id=>{give(pl,id);MG[id]=mgx(id);AM[id]=120});equip(pl,'ak');pl.hp=200;pl.ar=0;pl.dead=0;pl.veh=null;pl.ch=0;pl.air=0;pl.pc.visible=false;pl.root.position.set(RX,0,RZ+9);cy=sy=PI;cp=sq=.25;MT=0;setPh('play')},2500)}
+function trStart(){G.tr=1;G.sl=0;SV.mode=0;$('#ld p').textContent='Carregando Treinamento...';setPh('load');setTimeout(buildTr,120);setTimeout(()=>{['ak','ump'].forEach(id=>{give(pl,id);MG[id]=mgx(id);AM[id]=120});equip(pl,'ak');pl.hp=200;pl.ar=0;pl.dead=0;pl.veh=null;pl.ch=0;pl.air=0;pl.pc.visible=false;pl.root.position.set(RX,0,RZ+9);cy=sy=PI;cp=sq=.25;MT=0;setPh('play')},2500)}
+function brStart(){if(G.ph!=='lobby')return;try{G.tr=0;G.sl=0;window.GLAD=0;SV.tm=0;save();$('#ld p').textContent='Preparando Battle Royale...';setPh('load');ensureE();E.forEach(e=>spawnE(e));setTeams();if(PL.g)sc.remove(PL.g);buildPlane();PL.stage=1;PL.ci=0;PL.sm=0;PL.g.visible=true;pl.dead=0;pl.kn=0;pl.nk=0;pl.hp=200;pl.veh=null;pl.ch=0;pl.air=0;pl.pc.visible=false;MT=0;cy=sy=PI;cp=sq=.18;setTimeout(()=>{if(G.ph==='load')setPh('plane')},900)}catch(err){console.error('BR_START',err);setPh('lobby');toast('Não foi possível iniciar o BR: '+(err&&err.message||'erro'))}}
 function trShop(){const m=mdl('<h2 style="margin:0 0 8px">ARMAS</h2><div class="gr">'+ORD.filter(i=>i!='fist').map(id=>`<div class="wsl" data-i="${id}" style="cursor:pointer"><div>${wic(id,56)}</div><small>Dano ${WD[id].dmg} · Cabeça ${WD[id].hd}</small></div>`).join('')+'</div>');m.querySelectorAll('.wsl').forEach(d=>d.onclick=()=>{const id=d.dataset.i;swapW(id);m.remove()})}
 {const tb=document.createElement('div');tb.id='tb';tb.innerHTML='<button id="tbs">🛒 ARMAS</button><button id="tbx">SAIR</button>';Gd.append(tb);const wf=document.createElement('div');wf.id='wf';Gd.append(wf);$('#tbs').onclick=trShop;$('#tbx').onclick=()=>location.reload()}
 
@@ -3155,7 +3156,7 @@ let TAB='char';
 function rSk(){if(TAB=='char')return rChar();if(TAB=='pecas')return rPecas3();if(TAB!='sk')return rPt();$('#cn').textContent=SV.c;$('#sl').innerHTML='';SKN.forEach((s,i)=>{const b=document.createElement('button'),o=SV.own.includes(i);b.className='sk'+(SV.sk==i?' on':'');b.innerHTML=`<span class="sw" style="background:linear-gradient(${s.hair} 0 16%,${s.skin} 16% 30%,${s.shirt} 30% 60%,${s.pants} 60% 88%,${s.boots} 88%)"></span>${s.n}<br><small>${SV.sk==i?'EQUIPADO':o?'EQUIPAR':'🪙 '+s.p}</small>`;
 b.onclick=()=>{if(!o){if(SV.c<s.p){b.querySelector('small').textContent='FALTAM '+(s.p-SV.c)+' 🪙';return}SV.c-=s.p;SV.own.push(i)}SV.sk=i;SV.pt={};applySk(i);save();rSk()};$('#sl').append(b)})}
 $('#dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([SRC],{type:'text/html'}));a.download='cidade3d.html';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);$('#dl').textContent='✔';setTimeout(()=>$('#dl').textContent='⬇',2500)};
-$('#tk').onclick=()=>{if(G.ph!='lobby')return;if(SV.tm==2||SV.tm==3)ensureE();if(SV.tm==3){window.SALX&&window.SALX.glad();return}if(SV.tm==2){window.SALX&&window.SALX.open();return}if(SV.tm)return trStart();return brStart()};
+$('#tk').onclick=()=>{if(G.ph!='lobby')return;if(SV.tm==2||SV.tm==3)ensureE();if(SV.tm==3){if(window.SALX&&window.SALX.glad)window.SALX.glad();else toast('Gladiador indisponível no momento');return}if(SV.tm==2){if(window.SALX&&window.SALX.open)window.SALX.open();else toast('Salinha indisponível no momento');return}if(SV.tm==1)return trStart();return brStart()};
 /* ===== NATAL: neve caindo ao redor da camera + pegadas (jogador e inimigos) ===== */
 const SNW_N=90,SNW_G=new THREE.BufferGeometry(),SNW_A=new Float32Array(SNW_N*3);let SNW_I=0;
 for(let i=0;i<SNW_N;i++){SNW_A[i*3]=Math.random()*50-25;SNW_A[i*3+1]=Math.random()*30-10;SNW_A[i*3+2]=Math.random()*50-25}
@@ -3421,26 +3422,24 @@ html,body{width:100%;height:100%;margin:0;padding:0;overflow:hidden;background:#
 </style>
 <script id="sf-android-back-confirm">
 (function(){
-  if(window.__sfBackConfirmInstalled) return;
-  window.__sfBackConfirmInstalled = true;
-  function askToExit(){
-    var leave = window.confirm("Deseja realmente sair do STRIKER FIX?\n\nToque em OK para sair ou Cancelar para continuar jogando.");
-    if(!leave) return;
-    var app = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
-    if(app && typeof app.exitApp === "function") app.exitApp();
-  }
-  function connectBackButton(){
-    var app = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
-    if(!app || typeof app.addListener !== "function") return;
-    app.addListener("backButton", function(){ askToExit(); });
-  }
-  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", connectBackButton, {once:true});
-  else connectBackButton();
-  document.addEventListener("keydown", function(e){
-    if(e.key === "Escape" && !e.defaultPrevented){
-      e.preventDefault();
-      askToExit();
+  if(window.__sfBackConfirmInstalled)return;
+  window.__sfBackConfirmInstalled=true;
+  var lastBack=0;
+  function handleBack(){
+    var now=Date.now();
+    if(now-lastBack>2200){lastBack=now;try{toast("Puxe voltar novamente para confirmar a saída")}catch(_){}return}
+    lastBack=0;
+    if(typeof G!=="undefined"&&(G.ph==="play"||G.ph==="plane"||G.ph==="fall"||G.ph==="over")){
+      if(window.confirm("Deseja sair desta partida e voltar ao lobby?\nSeu progresso salvo será mantido."))window.location.reload();
+      return;
     }
-  });
+    if(window.confirm("Deseja realmente sair do STRIKER FIX?")){
+      var app=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
+      if(app&&typeof app.exitApp==="function")app.exitApp();
+    }
+  }
+  function connect(){var app=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;if(app&&typeof app.addListener==="function")app.addListener("backButton",handleBack)}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",connect,{once:true});else connect();
+  document.addEventListener("keydown",function(e){if(e.key!=="Escape"||e.defaultPrevented)return;if(typeof roda!=="undefined"&&roda.classList.contains("on")){fecharRoda();e.preventDefault();return}e.preventDefault();handleBack()});
 })();
-</script></body></html>
+</script><style id="sf-safe-edge-layout">#mn{left:max(10px,env(safe-area-inset-left,10px))}#fr{right:max(8px,env(safe-area-inset-right,8px))}#bt{left:max(10px,env(safe-area-inset-left,10px));bottom:max(10px,env(safe-area-inset-bottom,10px))}#md,#tk{right:max(12px,env(safe-area-inset-right,12px))}#hp,#kl,#js{left:max(12px,env(safe-area-inset-left,12px))}#wi{right:max(12px,env(safe-area-inset-right,12px))}</style></body></html>
