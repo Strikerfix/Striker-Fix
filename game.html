@@ -2916,7 +2916,43 @@ const TN=(x,z0,z1)=>{const L=z1-z0,zc=(z0+z1)/2;CV(x-2.2,zc,.8,L,3.4,'#2f7d3a');
 }
 [[-4,0],[4,1]].forEach(([x,fall])=>{const op=criarPersonagem(),g=new THREE.Group();try{ARM.trim(op.grupo)}catch(_){}g.add(op.grupo);g.position.set(RX+x,0,RZ-9);sc.add(g);TD.push({dm:1,g,op,hp:200,fall,dead:0,t:0})})}
 function trStart(){G.tr=1;G.sl=0;SV.mode=0;$('#ld p').textContent='Carregando Treinamento...';setPh('load');setTimeout(buildTr,120);setTimeout(()=>{['ak','ump'].forEach(id=>{give(pl,id);MG[id]=mgx(id);AM[id]=120});equip(pl,'ak');pl.hp=200;pl.ar=0;pl.dead=0;pl.veh=null;pl.ch=0;pl.air=0;pl.pc.visible=false;pl.root.position.set(RX,0,RZ+9);cy=sy=PI;cp=sq=.25;MT=0;setPh('play')},2500)}
-function brStart(){if(G.ph!=='lobby')return;try{G.tr=0;G.sl=0;window.GLAD=0;SV.tm=0;save();$('#ld p').textContent='Preparando Battle Royale...';setPh('load');sc.background=BG;sc.fog=FG;WR.forEach(o=>{o.visible=true});ensureE();E.forEach(e=>{spawnE(e);e.c.root.visible=false;if(e.c.bar)e.c.bar.visible=false});setTeams();if(PL.g)sc.remove(PL.g);buildPlane();PL.stage=1;PL.ci=0;PL.sm=0;PL.g.visible=true;pl.dead=0;pl.kn=0;pl.nk=0;pl.hp=200;pl.veh=null;pl.ch=0;pl.air=0;pl.pc.visible=false;pl.root.position.set(-150,130,0);MT=0;cy=sy=PI;cp=sq=.18;cam.position.set(-150,138,30);cam.lookAt(-150,130,0);fit();setTimeout(()=>{if(G.ph==='load'){WR.forEach(o=>{o.visible=true});setPh('plane')}},900)}catch(err){console.error('BR_START',err);setPh('lobby');toast('Não foi possível iniciar o BR: '+(err&&err.message||'erro'))}}
+/* MAPA BERMUDA — cenário BR carregado sob demanda */
+let BRMAP=null;
+function buildBermuda(){
+ if(BRMAP){BRMAP.visible=true;return BRMAP}
+ const root=BRMAP=new THREE.Group();root.name='Bermuda_BR_Map';sc.add(root);
+ const basic=(color)=>new THREE.MeshLambertMaterial({color});
+ const grass=basic('#527b3e'),sand=basic('#d8c28b'),water=basic('#397f9c'),road=basic('#45494a'),line=basic('#d7d0ad'),wood=basic('#8b633e'),roof=basic('#9b4438'),stone=basic('#74766f');
+ const plane=(w,d,geoMat,y=0)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),geoMat);m.rotation.x=-PI/2;m.position.y=y;m.receiveShadow=true;root.add(m);return m};
+ plane(1000,1000,water,-2);
+ const shore=new THREE.Mesh(new THREE.RingGeometry(204,226,72),sand);shore.rotation.x=-PI/2;shore.position.y=-.04;root.add(shore);
+ const land=new THREE.Mesh(new THREE.CircleGeometry(210,72),grass);land.rotation.x=-PI/2;land.position.y=0;land.receiveShadow=true;root.add(land);
+ const roadLine=(x,z,w,d,rot=0)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),road);m.rotation.x=-PI/2;m.rotation.z=rot;m.position.set(x,.025,z);root.add(m)};
+ roadLine(0,0,410,9);roadLine(-35,-55,9,310);roadLine(75,50,9,280);roadLine(-110,75,9,160,.55);roadLine(105,-95,9,155,-.55);
+ const addBox=(w,h,d,color,x,y,z,rz=0)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),basic(color));m.position.set(x,y,z);m.rotation.y=rz;m.castShadow=true;m.receiveShadow=true;root.add(m);return m};
+ const house=(x,z,w=12,d=10,h=5,rot=0)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;root.add(g);
+  const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),wood);body.position.y=h/2;body.castShadow=true;body.receiveShadow=true;g.add(body);
+  const r=new THREE.Mesh(new THREE.ConeGeometry(Math.max(w,d)*.78,3,4),roof);r.rotation.y=Math.PI/4;r.position.y=h+1.35;r.scale.z=d/Math.max(w,d);r.castShadow=true;g.add(r);
+  const door=new THREE.Mesh(new THREE.BoxGeometry(1.5,2.8,.12),basic('#3d2920'));door.position.set(0,1.4,d/2+.07);g.add(door);
+  for(const side of [-1,1]){const win=new THREE.Mesh(new THREE.BoxGeometry(2,1.5,.13),basic('#b8d9dc'));win.position.set(side*w*.29,2.5,d/2+.08);g.add(win)}
+  BB.push([x-w/2-1,x+w/2+1,z-d/2-1,z+d/2+1,h+1]);
+ };
+ const clusters=[[-145,-95],[-100,115],[-45,-130],[35,-115],[105,-40],[145,95],[-145,35],[45,125],[135,5],[-10,45]];
+ clusters.forEach((p,i)=>{house(p[0],p[1],i%3?12:15,i%2?10:13,4.5+(i%3),i*.17);if(i%2===0)house(p[0]+18,p[1]+8,9,9,4.5,-i*.12)});
+ const trunk=new THREE.CylinderGeometry(.35,.5,3.2,7),leaf=new THREE.ConeGeometry(2.1,5.4,7);
+ let seed=741;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+ for(let i=0;i<62;i++){const a=rand()*Math.PI*2,r=45+rand()*145,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x)<20&&Math.abs(z)<18)continue;
+  const t=new THREE.Mesh(trunk,basic('#65462e'));t.position.set(x,1.6,z);t.castShadow=true;root.add(t);
+  const f=new THREE.Mesh(leaf,basic(i%4===0?'#315b35':'#39733e'));f.position.set(x,5,z);f.castShadow=true;root.add(f);
+ }
+ const rockGeo=new THREE.DodecahedronGeometry(1.8,0);
+ for(let i=0;i<24;i++){const a=rand()*Math.PI*2,r=35+rand()*165,x=Math.cos(a)*r,z=Math.sin(a)*r;const q=new THREE.Mesh(rockGeo,stone);q.position.set(x,.6,z);q.scale.set(.7+rand(),.4+rand()*.5,.7+rand());q.rotation.y=rand()*6.28;q.castShadow=true;root.add(q)}
+ for(let i=0;i<28;i++){const x=(rand()-.5)*360,z=(rand()-.5)*360;if(Math.abs(x)<25&&Math.abs(z)<25)continue;const g=new THREE.Group();g.position.set(x,0,z);root.add(g);const b=new THREE.Mesh(new THREE.BoxGeometry(2.2,1.6,2.2),basic('#8b6035'));b.position.y=.8;b.castShadow=true;g.add(b);const lid=new THREE.Mesh(new THREE.BoxGeometry(2.3,.18,2.3),basic('#bd914c'));lid.position.y=1.68;g.add(lid)}
+ const hills=[[-175,-35,18],[-135,165,24],[10,-175,20],[165,-145,22],[178,150,19],[-65,180,15]];
+ hills.forEach(([x,z,r])=>{const h=new THREE.Mesh(new THREE.ConeGeometry(r,15,7),basic('#526b43'));h.position.set(x,6,z);h.scale.z=1.35;h.castShadow=true;root.add(h)});
+ root.visible=true;WR.push(root);return root
+}
+function brStart(){if(G.ph!=='lobby')return;try{G.tr=0;G.sl=0;window.GLAD=0;SV.tm=0;save();$('#ld p').textContent='Preparando Battle Royale...';setPh('load');sc.background=new THREE.Color('#78b8d2');sc.fog=new THREE.Fog('#78b8d2',190,470);WR.forEach(o=>{o.visible=true});buildBermuda();ensureE();E.forEach(e=>{spawnE(e);e.c.root.visible=false;if(e.c.bar)e.c.bar.visible=false});setTeams();if(PL.g)sc.remove(PL.g);buildPlane();PL.stage=1;PL.ci=0;PL.sm=0;PL.g.visible=true;pl.dead=0;pl.kn=0;pl.nk=0;pl.hp=200;pl.veh=null;pl.ch=0;pl.air=0;pl.pc.visible=false;pl.root.position.set(-150,130,0);MT=0;cy=sy=PI;cp=sq=.18;cam.position.set(-150,138,30);cam.lookAt(-150,130,0);fit();setTimeout(()=>{if(G.ph==='load'){WR.forEach(o=>{o.visible=true});setPh('plane')}},900)}catch(err){console.error('BR_START',err);setPh('lobby');toast('Não foi possível iniciar o BR: '+(err&&err.message||'erro'))}}
 function trShop(){const m=mdl('<h2 style="margin:0 0 8px">ARMAS</h2><div class="gr">'+ORD.filter(i=>i!='fist').map(id=>`<div class="wsl" data-i="${id}" style="cursor:pointer"><div>${wic(id,56)}</div><small>Dano ${WD[id].dmg} · Cabeça ${WD[id].hd}</small></div>`).join('')+'</div>');m.querySelectorAll('.wsl').forEach(d=>d.onclick=()=>{const id=d.dataset.i;swapW(id);m.remove()})}
 {const tb=document.createElement('div');tb.id='tb';tb.innerHTML='<button id="tbs">🛒 ARMAS</button><button id="tbx">SAIR</button>';Gd.append(tb);const wf=document.createElement('div');wf.id='wf';Gd.append(wf);$('#tbs').onclick=trShop;$('#tbx').onclick=()=>location.reload()}
 
